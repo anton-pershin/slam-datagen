@@ -1,5 +1,4 @@
-project_path: /path/to/this/repo
-hydra_root: ${user_settings.project_path}/hydra
+hydra_root: ${oc.env:SLAM_DATAGEN_HYDRA_PATH, /tmp/slam_datagen_hydra}
 hydra_dir: ${user_settings.hydra_root}/${now:%Y-%m-%d}/${now:%H-%M-%S}
 result_dir: ${user_settings.hydra_dir}
 

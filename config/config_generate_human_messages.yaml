@@ -5,7 +5,6 @@ defaults:
   - llm: caila_gpt_5_nano
   - human_message_prompts: ru
 
-project_path: ${user_settings.project_path}
 result_dir: ${user_settings.result_dir}
 hydra_root: ${user_settings.hydra_root}
 hydra_dir: ${user_settings.hydra_dir}

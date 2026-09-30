@@ -12,13 +12,11 @@ conda activate myenv
 ```bash
 pip install -r requirements.txt
 ```
-3. Set up `/config/user_settings/user_settings.yaml`
+3. Set up environment variables mentioned in `/config/user_settings/user_settings.yaml`
 4. Run one of the scripts `/slam_datagen/scripts/XXX.py` and do not forget to modify the corresponding config file in `/config/config_XXX.yaml`
 ```bash
 python slam_datagen/scripts/XXX.py
 ```
-
-⚠️  DO NOT commit your `user_settings.yaml`
 
 ## Scripts
 
@@ -33,12 +31,9 @@ python slam_datagen/scripts/generate_merge_quality_dataset.py
 
 #### Configuration
 
-1. In `config/user_settings/user_settings.yaml`, point Hydra to your workspace (do not commit secrets):
-   ```yaml
-   project_path: /abs/path/to/slam-datagen
-   result_dir: ${user_settings.project_path}/outputs
-   hydra_root: ${user_settings.project_path}/hydra
-   hydra_dir: ${user_settings.hydra_root}/${now:%Y-%m-%d}/${now:%H-%M-%S}
+1. Set up environment variables (see `config/user_settings/user_settings.yaml`):
+   ```bash
+   export SLAM_DATAGEN_HYDRA_PATH=/path/for/hydra/runs
    ```
 
 2. Tune dataset behavior in `config/config_generate_merge_quality_dataset.yaml`:
@@ -69,7 +64,7 @@ python slam_datagen/scripts/generate_human_messages.py
 
 #### Configuration
 
-1. Extend `config/user_settings/user_settings.yaml` with `project_path`, `result_dir`, and Hydra paths as shown above.
+1. Set up environment variables (see `config/user_settings/user_settings.yaml`, as above).
 2. Adjust `config/config_generate_human_messages.yaml`:
    - `human_message_prompts`: selects a prompt pack from `config/human_message_prompts/*.yaml` (defaults to `en`; switch via `python ... human_message_prompts=ru`).
    - `dataset_size`: total number of messages to produce.
