@@ -18,7 +18,7 @@ Define and implement the reproducible DailyDialog generator requested in [issue 
 
 ### Current state
 
-At baseline commit `00e634f`, the repository has generators for human messages and merge-quality samples, but no DailyDialog loader or conversation-disentanglement generator. The issue discussion supplies the functional contract. A source-loading smoke check confirmed the Parquet loading call and source schema.
+At baseline commit `00e634f`, the repository had generators for human messages and merge-quality samples, but no DailyDialog loader or conversation-disentanglement generator. The linked branch now implements the agreed contract. Source-loading and full-generation smoke checks confirmed the Parquet loading call, source schema, output invariants, and reproducibility.
 
 ### Contexts
 
@@ -48,11 +48,13 @@ At baseline commit `00e634f`, the repository has generators for human messages a
 | E2 | Select a source format | C1 | The [source repository metadata](https://huggingface.co/api/datasets/li2017dailydialog/daily_dialog) and conversion tree expose script-based main data and generated Parquet data. | Prefer the explicit Parquet conversion to avoid legacy script execution. |
 | E3 | Define dataset size and source reuse | C1 | The maintainer clarified these points in [the issue discussion](https://github.com/anton-pershin/slam-datagen/issues/7#issuecomment-7828709307). | Derive the output size from the other rules. Use each source conversation at most once and leave an undersized final remainder unused. |
 | E4 | Check the Parquet loading call | C1 | With `datasets` 5.2.0, `load_dataset("li2017dailydialog/daily_dialog", revision="refs/convert/parquet", split="train")` returned 11,118 rows with `dialog`, `act`, and `emotion` columns. The first dialog contained ordered strings. | Use this repository, revision, and split call in the isolated loader. Keep live loading out of pytest. |
+| E5 | Check the complete generator against the real source | C1 | Two Hydra runs with seed 1337 produced byte-identical output with SHA-256 `7369c34070490a2cf595cb5710b429e9bae42c68cb040f223a42423b817e3476`. Each output had 1,417 threads, 44,678 messages, and 3,553 source conversations. Independent checks confirmed group sizes, no conversation reuse, exact source-message order, and source labels. | Keep the implementation and record the summary in the PR. The generated files remain under the ignored `hydra/` directory and are not repository artifacts. |
 
 ### Next candidates
 
 - [x] Verify the Parquet loading call and source row schema without adding a network dependency to tests.
-- [ ] Implement the linked KISS spec with small in-memory fixtures.
+- [x] Implement the linked KISS spec with small in-memory fixtures.
+- [ ] Complete the PR review loop and resolve any review findings.
 
 ### Linked specs
 

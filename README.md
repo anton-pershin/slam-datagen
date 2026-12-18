@@ -81,3 +81,35 @@ python slam_datagen/scripts/generate_human_messages.py
 
 - Writes `${result_dir}/human_messages_dataset.jsonl`, each line `{"text": ..., "type": "synthetic"|"random"}`.
 - Prints previews so you can verify both random strings and LLM outputs.
+
+### `generate_daily_dialog_disentanglement.py`
+
+Builds interleaved DailyDialog threads for conversation disentanglement. Each output message has a label that identifies its source conversation, and messages from the same source conversation retain their original relative order.
+
+```bash
+conda activate slam
+python slam_datagen/scripts/generate_daily_dialog_disentanglement.py
+```
+
+#### Configuration
+
+1. Set up environment variables (see `config/user_settings/user_settings.yaml`, as above).
+2. Adjust `config/config_generate_daily_dialog_disentanglement.yaml`:
+   - `source_dataset`, `source_revision`, and `source_split`: Hugging Face source. The defaults select the generated Parquet conversion of `li2017dailydialog/daily_dialog` and its train split.
+   - `random_seed`: seed for conversation shuffling, group sizes, and interleaving.
+   - `min_turn_count`: minimum number of messages in a selected conversation (default `10`).
+   - `max_words_per_message`: maximum whitespace-delimited word count for every message (default `500`). One over-limit message rejects the whole conversation.
+   - `group_size_range`: inclusive source-conversation count range for each thread (default `[2, 3]`).
+   - `output_file`: JSONL destination (defaults under the Hydra result directory).
+   - `preview_samples`: number of threads printed after generation.
+
+There is no direct `dataset_size` setting. The source split, filters, group-size range, and seed determine the number of output threads. Each source conversation is used at most once. If the final remainder is smaller than the minimum group size, it remains unused.
+
+#### Output
+
+- Writes `${result_dir}/daily_dialog_disentanglement_dataset.jsonl`, with one interleaved thread per line.
+- Each line has the schema `{"messages": [{"text": ..., "source_conversation_id": ...}, ...]}`.
+- A source ID such as `train:42` identifies the configured split and zero-based source row. It is also the target label for conversation membership.
+- Prints the output path and up to `preview_samples` thread previews.
+
+DailyDialog is licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Check that this license permits your intended use.

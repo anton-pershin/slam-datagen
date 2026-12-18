@@ -1,0 +1,31 @@
+defaults:
+  - _self_
+  - user_settings: user_settings
+  - hydra: base
+
+result_dir: ${user_settings.result_dir}
+hydra_root: ${user_settings.hydra_root}
+hydra_dir: ${user_settings.hydra_dir}
+
+# Explicit Hugging Face Parquet source. The split override selects its data split.
+source_dataset: li2017dailydialog/daily_dialog
+source_revision: refs/convert/parquet
+source_split: train
+
+# Seed all shuffling, group-size choices, and interleaving choices
+random_seed: 1337
+
+# Keep conversations with at least this many messages
+min_turn_count: 10
+
+# Reject a conversation if any message exceeds this whitespace-delimited word count
+max_words_per_message: 500
+
+# Inclusive range for the number of source conversations in each output thread
+group_size_range: [2, 3]
+
+# Output path for one interleaved thread per JSONL line
+output_file: ${result_dir}/daily_dialog_disentanglement_dataset.jsonl
+
+# Number of interleaved threads to preview in stdout
+preview_samples: 1
