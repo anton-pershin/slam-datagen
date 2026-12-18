@@ -110,7 +110,7 @@ There is no direct `dataset_size` setting. The source split, filters, group-size
 - Writes `${result_dir}/daily_dialog_disentanglement_dataset.jsonl`, with one interleaved thread per line.
 - Each line has the schema `{"messages": [{"text": ..., "source_conversation_id": ..., "person_id": ...}, ...]}`.
 - A source ID such as `train:42` identifies the configured split and zero-based source row. It is also the target label for conversation membership.
-- Each source conversation in a thread has a distinct pair of artificial people. Its original turns alternate between that pair: `Person_A`/`Person_B` for the first conversation, `Person_C`/`Person_D` for the second, and `Person_E`/`Person_F` for the third. Larger groups continue with double-letter IDs.
+- Every source conversation uses the same artificial people. Original even turns have `person_id: Person_A`; original odd turns have `person_id: Person_B`. These IDs do not reveal conversation membership, so `source_conversation_id` remains necessary for disentanglement.
 - Prints the output path and up to `preview_samples` thread previews.
 
 DailyDialog is licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Check that this license permits your intended use.

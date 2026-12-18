@@ -195,8 +195,8 @@ def test_interleaving_conserves_messages_order_and_dialogue_participants() -> No
     )
     expected_person_pairs = (
         ("Person_A", "Person_B"),
-        ("Person_C", "Person_D"),
-        ("Person_E", "Person_F"),
+        ("Person_A", "Person_B"),
+        ("Person_A", "Person_B"),
     )
 
     thread = interleave_daily_dialog_group(conversations, rng=random.Random(19))
@@ -225,20 +225,25 @@ def test_interleaving_conserves_messages_order_and_dialogue_participants() -> No
     )
 
 
-def test_person_ids_continue_with_double_letters_for_large_groups() -> None:
+def test_person_ids_are_shared_by_all_conversations() -> None:
     conversations = tuple(_conversation(index) for index in range(14))
 
     thread = interleave_daily_dialog_group(conversations, rng=random.Random(5))
 
-    last_conversation_messages = [
-        message
-        for message in thread.messages
-        if message.source_conversation_id == "train:13"
-    ]
-    assert [message.person_id for message in last_conversation_messages] == [
-        "Person_AA",
-        "Person_AB",
-    ]
+    assert {message.person_id for message in thread.messages} == {
+        "Person_A",
+        "Person_B",
+    }
+    for conversation in conversations:
+        source_messages = [
+            message
+            for message in thread.messages
+            if message.source_conversation_id == conversation.source_id
+        ]
+        assert [message.person_id for message in source_messages] == [
+            "Person_A",
+            "Person_B",
+        ]
 
 
 def test_builder_produces_labelled_threads_without_a_dataset_size() -> None:
@@ -312,7 +317,7 @@ def test_writer_creates_parents_and_round_trips_documented_schema(
                 DailyDialogMessage(
                     text="Reply",
                     source_conversation_id="train:8",
-                    person_id="Person_C",
+                    person_id="Person_B",
                 ),
             )
         )
@@ -337,7 +342,7 @@ def test_writer_creates_parents_and_round_trips_documented_schema(
             {
                 "text": "Reply",
                 "source_conversation_id": "train:8",
-                "person_id": "Person_C",
+                "person_id": "Person_B",
             },
         ]
     }
