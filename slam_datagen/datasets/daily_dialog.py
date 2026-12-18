@@ -21,6 +21,7 @@ class DailyDialogConversation:
 class DailyDialogMessage:
     text: str
     source_conversation_id: str
+    person_id: str
 
 
 @dataclass(frozen=True)
@@ -154,11 +155,28 @@ def interleave_daily_dialog_group(
             DailyDialogMessage(
                 text=conversation.messages[message_index],
                 source_conversation_id=conversation.source_id,
+                person_id=_artificial_person_id(
+                    conversation_index=conversation_index,
+                    turn_index=message_index,
+                ),
             )
         )
         next_message_indices[conversation_index] += 1
 
     return DailyDialogThread(messages=tuple(messages))
+
+
+def _artificial_person_id(conversation_index: int, turn_index: int) -> str:
+    participant_index = 2 * conversation_index + turn_index % 2
+    letters = ""
+    remaining = participant_index
+    while True:
+        remaining, letter_index = divmod(remaining, 26)
+        letters = chr(ord("A") + letter_index) + letters
+        if remaining == 0:
+            break
+        remaining -= 1
+    return f"Person_{letters}"
 
 
 def build_daily_dialog_disentanglement_dataset(
@@ -192,6 +210,7 @@ def serialize_daily_dialog_thread(
             {
                 "text": message.text,
                 "source_conversation_id": message.source_conversation_id,
+                "person_id": message.person_id,
             }
             for message in sample.messages
         ]

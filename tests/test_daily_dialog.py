@@ -187,11 +187,16 @@ def test_grouping_returns_empty_dataset_when_no_valid_group_exists(
     )
 
 
-def test_interleaving_conserves_messages_and_preserves_each_source_order() -> None:
+def test_interleaving_conserves_messages_order_and_dialogue_participants() -> None:
     conversations = (
         _conversation(0, ("A0", "A1", "A2")),
         _conversation(1, ("B0", "B1")),
         _conversation(2, ("C0", "C1")),
+    )
+    expected_person_pairs = (
+        ("Person_A", "Person_B"),
+        ("Person_C", "Person_D"),
+        ("Person_E", "Person_F"),
     )
 
     thread = interleave_daily_dialog_group(conversations, rng=random.Random(19))
@@ -200,7 +205,7 @@ def test_interleaving_conserves_messages_and_preserves_each_source_order() -> No
     assert Counter(message.text for message in thread.messages) == Counter(
         text for conversation in conversations for text in conversation.messages
     )
-    for conversation in conversations:
+    for conversation, person_pair in zip(conversations, expected_person_pairs):
         source_messages = [
             message
             for message in thread.messages
@@ -209,11 +214,31 @@ def test_interleaving_conserves_messages_and_preserves_each_source_order() -> No
         assert [message.text for message in source_messages] == list(
             conversation.messages
         )
+        assert [message.person_id for message in source_messages] == [
+            person_pair[turn_index % 2]
+            for turn_index in range(len(conversation.messages))
+        ]
     assert all(
         message.source_conversation_id
         in {conversation.source_id for conversation in conversations}
         for message in thread.messages
     )
+
+
+def test_person_ids_continue_with_double_letters_for_large_groups() -> None:
+    conversations = tuple(_conversation(index) for index in range(14))
+
+    thread = interleave_daily_dialog_group(conversations, rng=random.Random(5))
+
+    last_conversation_messages = [
+        message
+        for message in thread.messages
+        if message.source_conversation_id == "train:13"
+    ]
+    assert [message.person_id for message in last_conversation_messages] == [
+        "Person_AA",
+        "Person_AB",
+    ]
 
 
 def test_builder_produces_labelled_threads_without_a_dataset_size() -> None:
@@ -280,9 +305,15 @@ def test_writer_creates_parents_and_round_trips_documented_schema(
         DailyDialogThread(
             messages=(
                 DailyDialogMessage(
-                    text=" Café  message ", source_conversation_id="train:4"
+                    text=" Café  message ",
+                    source_conversation_id="train:4",
+                    person_id="Person_A",
                 ),
-                DailyDialogMessage(text="Reply", source_conversation_id="train:8"),
+                DailyDialogMessage(
+                    text="Reply",
+                    source_conversation_id="train:8",
+                    person_id="Person_C",
+                ),
             )
         )
     ]
@@ -298,8 +329,16 @@ def test_writer_creates_parents_and_round_trips_documented_schema(
     assert len(lines) == 1
     assert json.loads(lines[0]) == {
         "messages": [
-            {"text": " Café  message ", "source_conversation_id": "train:4"},
-            {"text": "Reply", "source_conversation_id": "train:8"},
+            {
+                "text": " Café  message ",
+                "source_conversation_id": "train:4",
+                "person_id": "Person_A",
+            },
+            {
+                "text": "Reply",
+                "source_conversation_id": "train:8",
+                "person_id": "Person_C",
+            },
         ]
     }
 

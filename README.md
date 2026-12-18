@@ -84,7 +84,7 @@ python slam_datagen/scripts/generate_human_messages.py
 
 ### `generate_daily_dialog_disentanglement.py`
 
-Builds interleaved DailyDialog threads for conversation disentanglement. Each output message has a label that identifies its source conversation, and messages from the same source conversation retain their original relative order.
+Builds interleaved DailyDialog threads for conversation disentanglement. Each output message has a label that identifies its source conversation and an artificial person ID. Messages from the same source conversation retain their original relative order.
 
 ```bash
 conda activate slam
@@ -108,8 +108,9 @@ There is no direct `dataset_size` setting. The source split, filters, group-size
 #### Output
 
 - Writes `${result_dir}/daily_dialog_disentanglement_dataset.jsonl`, with one interleaved thread per line.
-- Each line has the schema `{"messages": [{"text": ..., "source_conversation_id": ...}, ...]}`.
+- Each line has the schema `{"messages": [{"text": ..., "source_conversation_id": ..., "person_id": ...}, ...]}`.
 - A source ID such as `train:42` identifies the configured split and zero-based source row. It is also the target label for conversation membership.
+- Each source conversation in a thread has a distinct pair of artificial people. Its original turns alternate between that pair: `Person_A`/`Person_B` for the first conversation, `Person_C`/`Person_D` for the second, and `Person_E`/`Person_F` for the third. Larger groups continue with double-letter IDs.
 - Prints the output path and up to `preview_samples` thread previews.
 
 DailyDialog is licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Check that this license permits your intended use.

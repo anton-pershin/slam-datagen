@@ -90,6 +90,10 @@ def test_entry_point_plumbs_source_configuration_and_limits_previews(
     for line in output_lines:
         sample = json.loads(line)
         assert len(sample["messages"]) == 4
+        assert all(
+            set(message) == {"text", "source_conversation_id", "person_id"}
+            for message in sample["messages"]
+        )
 
     stdout_lines = capsys.readouterr().out.splitlines()
     assert stdout_lines[0] == f"Dataset written to {output_file}"
